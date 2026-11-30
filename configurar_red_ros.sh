@@ -16,9 +16,10 @@ fi
 PC_IP=$1
 PI_IP=$2
 XML="$HOME/.ros/fastdds_bumperbot.xml"
-# Solo la red local y 127.0.0.1: si Fast DDS también usa la interfaz de una VPN,
-# los procesos del mismo equipo se anuncian por ella y algunos no se encuentran
-# (en el PC, el gemelo se quedaba esperando robot_description).
+# Solo la red local y 127.0.0.1, para no anunciarse por la interfaz de una VPN.
+# Los procesos del mismo equipo se hablan por memoria compartida (SHM): en WSL
+# con red espejo, un paquete UDP a la propia IP de la red no vuelve a WSL, y sin
+# SHM el gemelo en Gazebo se quedaba esperando robot_description.
 if ip -4 -br addr | grep -q " $PI_IP/"; then
   LOCAL_IP=$PI_IP
 else
@@ -41,10 +42,15 @@ cat > "$XML" <<XML
       </interfaceWhiteList>
       <maxInitialPeersRange>60</maxInitialPeersRange>
     </transport_descriptor>
+    <transport_descriptor>
+      <transport_id>bumperbot_shm</transport_id>
+      <type>SHM</type>
+    </transport_descriptor>
   </transport_descriptors>
   <participant profile_name="bumperbot_sin_multicast" is_default_profile="true">
     <rtps>
       <userTransports>
+        <transport_id>bumperbot_shm</transport_id>
         <transport_id>bumperbot_udp</transport_id>
       </userTransports>
       <useBuiltinTransports>false</useBuiltinTransports>
