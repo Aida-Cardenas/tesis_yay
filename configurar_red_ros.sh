@@ -16,6 +16,14 @@ fi
 PC_IP=$1
 PI_IP=$2
 XML="$HOME/.ros/fastdds_bumperbot.xml"
+# Solo la red local y 127.0.0.1: si Fast DDS también usa la interfaz de una VPN,
+# los procesos del mismo equipo se anuncian por ella y algunos no se encuentran
+# (en el PC, el gemelo se quedaba esperando robot_description).
+if ip -4 -br addr | grep -q " $PI_IP/"; then
+  LOCAL_IP=$PI_IP
+else
+  LOCAL_IP=$PC_IP
+fi
 mkdir -p "$HOME/.ros"
 # maxInitialPeersRange: cada proceso de ROS es un participante con su propio
 # puerto. Sin multicast, cada uno se anuncia a los primeros N puertos de cada
@@ -27,6 +35,10 @@ cat > "$XML" <<XML
     <transport_descriptor>
       <transport_id>bumperbot_udp</transport_id>
       <type>UDPv4</type>
+      <interfaceWhiteList>
+        <address>127.0.0.1</address>
+        <address>${LOCAL_IP}</address>
+      </interfaceWhiteList>
       <maxInitialPeersRange>60</maxInitialPeersRange>
     </transport_descriptor>
   </transport_descriptors>
@@ -55,6 +67,6 @@ fi
 # configuración vieja y a veces queda trabado: «ros2 daemon stop» se cuelga
 # esperándolo, así que se cierra directo. El próximo comando ros2 abre uno nuevo.
 pkill -f _ros2_daemon || true
-echo ">> ROS buscará al otro equipo por IP: PC $PC_IP, Raspberry Pi $PI_IP ($XML)"
+echo ">> ROS buscará al otro equipo por IP: PC $PC_IP, Raspberry Pi $PI_IP, usando solo $LOCAL_IP y 127.0.0.1 en este equipo ($XML)"
 echo ">> Abre una pestaña nueva o corre: source ~/.bashrc"
 echo ">> Si cambia alguna IP, vuelve a correr este script con las IP nuevas en los dos equipos."
