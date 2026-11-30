@@ -1,8 +1,8 @@
 import os
 from launch import LaunchDescription
 from launch.actions import IncludeLaunchDescription, DeclareLaunchArgument
-from launch.conditions import IfCondition, UnlessCondition
-from launch.substitutions import LaunchConfiguration
+from launch.conditions import IfCondition
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 from ament_index_python.packages import get_package_share_directory
 
@@ -139,7 +139,8 @@ def generate_launch_description():
             "global_localization.launch.py"
         ),
         launch_arguments={"use_sim_time": "False", "map_name": LaunchConfiguration("map_name")}.items(),
-        condition=UnlessCondition(use_slam)
+        condition=IfCondition(PythonExpression([
+            "'", use_slam, "'.lower() != 'true' and '", LaunchConfiguration("use_navigation"), "'.lower() == 'true'"]))
     )
 
     slam = IncludeLaunchDescription(
@@ -150,6 +151,12 @@ def generate_launch_description():
         ),
         launch_arguments={"use_sim_time": "False"}.items(),
         condition=IfCondition(use_slam)
+    )
+
+    use_navigation_arg = DeclareLaunchArgument(
+        "use_navigation",
+        default_value="true",
+        description="false: without AMCL and Nav2, to test odometry, IMU, LiDAR and the twin with less load on the Raspberry Pi"
     )
 
     bt_xml_arg = DeclareLaunchArgument(
@@ -169,6 +176,7 @@ def generate_launch_description():
             "navigation.launch.py"
         ),
         launch_arguments={"use_sim_time": "False", "bt_xml": LaunchConfiguration("bt_xml")}.items(),
+        condition=IfCondition(LaunchConfiguration("use_navigation")),
     )
     
     return LaunchDescription([
@@ -180,6 +188,7 @@ def generate_launch_description():
         use_safety_stop_arg,
         use_lidar_arg,
         map_name_arg,
+        use_navigation_arg,
         bt_xml_arg,
         hardware_interface,
         laser_driver,

@@ -232,6 +232,8 @@ ros2 launch bumperbot_digital_twin digital_twin.launch.py real_domain:=10 twin_d
 
 Sin robot, todo en el PC: `ros2 launch bumperbot_digital_twin digital_twin.launch.py real_mode:=fake driver:=square`.
 
+Para probar solo la odometría, la IMU, el LiDAR y la sincronización (por ejemplo, empujando el robot a mano), la Pi puede arrancar sin AMCL ni Nav2, que son lo que más la carga: `ros2 launch bumperbot_digital_twin real_side.launch.py real_domain:=10 use_navigation:=false`.
+
 Para la toma de datos, Gazebo sin ventana (`gui:=false`): la ventana es lo que más lo frena, y si el gemelo corre más lento que el tiempo real el informe lo marca como aviso de calidad. RViz o el panel bastan para mirar:
 
 ```bash
