@@ -68,15 +68,22 @@ class GyroBias:
 
     El MPU6050 marca algunos °/s aunque no gire. Sin restarlo, el EKF integra un
     giro que no existe y el detector de anomalías ve deslizamientos falsos.
-    Si durante la medición el giro varía más que `max_spread` (rad/s), se supone
-    que alguien movió el robot y se empieza de nuevo. Un giro constante no cambia
-    la dispersión, por eso el driver también llama a `restart()` cuando las
-    ruedas se mueven, y `suspicious` avisa si el cero medido es demasiado grande.
+    Si alguien mueve el robot durante la medición, se empieza de nuevo. Para no
+    confundir eso con la vibración del motor del LiDAR, que hace oscilar cada
+    muestra pero no cambia el promedio, se comparan los promedios de bloques de
+    `block` muestras (0,1 s a 100 Hz): si varían más que `max_spread` (rad/s), el
+    robot se movió. Una muestra suelta que se aleja más que `max_raw_spread` de
+    las demás también reinicia la medición (un golpe o un giro brusco). Un giro
+    constante no cambia ninguna de las dos dispersiones, por eso el driver
+    también llama a `restart()` cuando las ruedas se mueven, y `suspicious` avisa
+    si el cero medido es demasiado grande.
     """
 
-    def __init__(self, samples, max_spread=0.05):
+    def __init__(self, samples, max_spread=0.05, block=10, max_raw_spread=0.3):
         self.samples = int(samples)
         self.max_spread = max_spread
+        self.block = max(1, int(block))
+        self.max_raw_spread = max_raw_spread
         self.bias = (0.0, 0.0, 0.0)
         self.restarts = 0
         self._reset()
@@ -87,6 +94,10 @@ class GyroBias:
         self._count = 0
         self._low = [math.inf] * 3
         self._high = [-math.inf] * 3
+        self._block_sum = [0.0, 0.0, 0.0]
+        self._block_count = 0
+        self._block_low = [math.inf] * 3
+        self._block_high = [-math.inf] * 3
 
     def restart(self):
         if self.ready:
@@ -99,6 +110,11 @@ class GyroBias:
     def suspicious(self):
         return self.ready and max(abs(b) for b in self.bias) > MAX_PLAUSIBLE_BIAS
 
+    def _moved(self):
+        self.restarts += 1
+        self._reset()
+        return False
+
     def add(self, x, y, z):
         if self.ready:
             return True
@@ -107,11 +123,20 @@ class GyroBias:
             self._sum[i] += v
             self._low[i] = min(self._low[i], v)
             self._high[i] = max(self._high[i], v)
+            self._block_sum[i] += v
         self._count += 1
-        if max(h - l for h, l in zip(self._high, self._low)) > self.max_spread:
-            self.restarts += 1
-            self._reset()
-            return False
+        self._block_count += 1
+        if max(h - l for h, l in zip(self._high, self._low)) > self.max_raw_spread:
+            return self._moved()
+        if self._block_count >= self.block:
+            for i in range(3):
+                mean = self._block_sum[i] / self._block_count
+                self._block_low[i] = min(self._block_low[i], mean)
+                self._block_high[i] = max(self._block_high[i], mean)
+            self._block_sum = [0.0, 0.0, 0.0]
+            self._block_count = 0
+            if max(h - l for h, l in zip(self._block_high, self._block_low)) > self.max_spread:
+                return self._moved()
         if self._count >= self.samples:
             self.bias = tuple(s / self._count for s in self._sum)
             self.ready = True

@@ -105,3 +105,21 @@ def test_large_steady_bias_is_flagged():
     for _ in range(20):
         bias.add(0.0, 0.0, 0.8)
     assert bias.ready and bias.suspicious
+
+
+def test_lidar_vibration_does_not_restart_the_bias():
+    from bumperbot_firmware.mpu6050_math import GyroBias
+    bias = GyroBias(200)
+    for i in range(200):
+        wobble = 0.12 if i % 2 else -0.12
+        bias.add(0.0, wobble, 0.02 + wobble)
+    assert bias.ready and bias.restarts == 0
+    assert bias.bias[2] == pytest.approx(0.02, abs=0.002)
+
+
+def test_slow_turn_by_hand_restarts_the_bias():
+    from bumperbot_firmware.mpu6050_math import GyroBias
+    bias = GyroBias(200)
+    for i in range(150):
+        bias.add(0.0, 0.0, 0.001 * i)
+    assert not bias.ready and bias.restarts >= 1
