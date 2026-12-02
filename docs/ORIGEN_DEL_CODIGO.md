@@ -79,7 +79,7 @@ Algunos de estos archivos se quitaron en la limpieza (ver arriba); la tabla se d
 
 | Sección de la tesis | Dónde está en el código | Estado |
 |---|---|---|
-| III.3.1 Modelo virtual (URDF/Xacro) | `bumperbot_description/urdf/*.xacro`, `meshes/` | Listo: las mallas y medidas son las del diseño de Brandi, que es el que se fabricó tal cual |
+| III.3.1 Modelo virtual (URDF/Xacro) | `bumperbot_description/urdf/*.xacro`, `meshes/` | Listo: por defecto (`geometria:=prototipo`) el modelo sigue al robot armado; las mallas y medidas del diseño de Brandi quedan en `geometria:=referencia` |
 | III.3.2 Entorno en Gazebo | `bumperbot_description/worlds/`, `launch/gazebo.launch.py` | Listo |
 | III.3.3 Control y odometría | `bumperbot_controller` (+ `bumperbot_firmware` en el robot real) | Listo |
 | III.3.4 Comunicación bidireccional | `bumperbot_digital_twin` | Aporte propio (ver [`GEMELO_DIGITAL.md`](GEMELO_DIGITAL.md)) |
@@ -97,7 +97,7 @@ Algunos de estos archivos se quitaron en la limpieza (ver arriba); la tabla se d
 1. **Comunicación bidireccional (III.3.4, Prueba 5).** El curso lanza el robot real **o** el simulado. La capa que los conecta y sincroniza es el aporte propio de la tesis: paquete `bumperbot_digital_twin`, descrito en [`GEMELO_DIGITAL.md`](GEMELO_DIGITAL.md).
 2. **EKF.** En el curso el EKF era una demo aparte. Ahora está integrado al sistema completo y activo por defecto (`use_ekf:=true`): publica `/odometry/filtered` (no `/odom_filtered`) y la TF `odom → base_footprint` que usan SLAM, AMCL y Nav2.
 3. **"Nodos propios en C++ para cinemática y odometría".** El sistema usa `diff_drive_controller` de ros2_controllers, que calcula la cinemática y la odometría a partir de los encoders. El nodo propio del curso (`simple_controller`) se eliminó porque no se usaba. El texto de III.1.1 debe decir que se usó `diff_drive_controller` configurado con las medidas del prototipo.
-4. **Ruedas.** El modelo tiene 2 ruedas motrices + 2 ruedas locas (`caster_front_link`, `caster_rear_link`), es decir, tracción diferencial clásica.
+4. **Ruedas.** El diseño de referencia tiene 2 ruedas motrices + 2 ruedas locas (`caster_front_link`, `caster_rear_link`). El prototipo armado tiene una sola rueda loca, atrás, y así está el modelo por defecto (`geometria:=prototipo`); la tracción diferencial no cambia.
 5. **Medidas del robot.** Radio de rueda 0,033 m y separación 0,17 m están en `bumperbot_controllers.yaml` y en el URDF (`bumperbot.urdf.xacro`: posición de las ruedas y radio de su colisión). Las diferencias medidas en el robot real se corrigen sin tocar el URDF con `twin_calibrate wheels` (multiplicadores de `diff_drive_controller`). Coinciden con el diseño del prototipo; si alguna cambia, hay que actualizarla en los dos lugares.
 6. **Simulador.** El capítulo III.1 menciona `gazebo_ros_pkgs`, que es del Gazebo viejo (Classic). El sistema usa Gazebo Fortress con `ros_gz`.
 7. **Limitaciones (V.1).** El primer punto dice que no se abordó la navegación autónoma, pero el código sí incluye Nav2, planificación y evasión de obstáculos.

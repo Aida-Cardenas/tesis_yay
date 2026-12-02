@@ -14,6 +14,11 @@
   <!-- Real robot without Arduino: ros2_control mock hardware (for tests and dry runs) -->
   <xacro:arg name="use_mock_hardware" default="false"/>
 
+  <!-- prototipo: geometria del robot armado (una rueda loca atras, motores bajo la Base,
+       IMU y LiDAR en el Tope, 1,19 kg). referencia: el diseno del curso tal cual. -->
+  <xacro:arg name="geometria" default="prototipo"/>
+  <xacro:property name="prototipo" value="${'$(arg geometria)' == 'prototipo'}"/>
+
   <!-- Include Gazebo Parameters -->
   <xacro:include filename="$(find bumperbot_description)/urdf/bumperbot_gazebo.xacro" />
 
@@ -23,26 +28,68 @@
   <link name="base_footprint"/>
   
   <link name="base_link">
-    <inertial>
-      <origin xyz="0 0 0.04" rpy="0.0 0.25 0.3" />
-      <mass value="8.2573504e-01"/>
-      <inertia ixx="2.2124416e-02" ixy="-1.2294101e-04" ixz="3.4938785e-04"
-               iyy="2.1193702e-02" iyz="-5.0120904e-05"
-               izz="2.0064271e-02" />
-    </inertial>
-    <visual>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="package://bumperbot_description/meshes/base_link.STL" />
-      </geometry>
-      <material name="black"/>
-    </visual>
-    <collision>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="package://bumperbot_description/meshes/base_link.STL" />
-      </geometry>
-    </collision>
+    <xacro:if value="${prototipo}">
+      <inertial>
+        <origin xyz="-0.022 0 0.055" rpy="0 0 0" />
+        <mass value="1.0135"/>
+        <inertia ixx="4.34e-03" ixy="0" ixz="0"
+                 iyy="3.55e-03" iyz="0"
+                 izz="4.09e-03" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://bumperbot_description/meshes/base_link_prototipo.STL" />
+        </geometry>
+        <material name="black"/>
+      </visual>
+      <collision>
+        <origin xyz="-0.0275 0 0.022" rpy="0 0 0" />
+        <geometry>
+          <box size="0.1376 0.1376 0.010"/>
+        </geometry>
+      </collision>
+      <collision>
+        <origin xyz="-0.0275 0 0.077" rpy="0 0 0" />
+        <geometry>
+          <box size="0.1376 0.1376 0.010"/>
+        </geometry>
+      </collision>
+      <collision>
+        <origin xyz="-0.0275 0 0.132" rpy="0 0 0" />
+        <geometry>
+          <box size="0.1376 0.1376 0.010"/>
+        </geometry>
+      </collision>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <box size="0.028 0.110 0.028"/>
+        </geometry>
+      </collision>
+    </xacro:if>
+    <xacro:unless value="${prototipo}">
+      <inertial>
+        <origin xyz="0 0 0.04" rpy="0.0 0.25 0.3" />
+        <mass value="8.2573504e-01"/>
+        <inertia ixx="2.2124416e-02" ixy="-1.2294101e-04" ixz="3.4938785e-04"
+                 iyy="2.1193702e-02" iyz="-5.0120904e-05"
+                 izz="2.0064271e-02" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://bumperbot_description/meshes/base_link.STL" />
+        </geometry>
+        <material name="black"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://bumperbot_description/meshes/base_link.STL" />
+        </geometry>
+      </collision>
+    </xacro:unless>
   </link>
 
   <joint name="base_joint" type="fixed">
@@ -112,6 +159,7 @@
     <axis xyz="0 1 0" />
   </joint>
 
+  <xacro:unless value="${prototipo}">
   <link name="caster_front_link">
     <inertial>
       <origin xyz="3.89968128948481E-07 2.40073004698083E-07 0.00219173397061506" rpy="0 0 0" />
@@ -141,7 +189,8 @@
     <child link="caster_front_link" />
     <axis xyz="0 0 0" />
   </joint>
-  
+  </xacro:unless>
+
   <link name="caster_rear_link">
     <inertial>
       <origin xyz="3.8996812895542E-07 2.40073004698083E-07 0.00219173397061509" rpy="0 0 0" />
@@ -153,7 +202,12 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://bumperbot_description/meshes/caster_rear_link.STL" />
+        <xacro:if value="${prototipo}">
+          <mesh filename="package://bumperbot_description/meshes/caster_prototipo.STL" />
+        </xacro:if>
+        <xacro:unless value="${prototipo}">
+          <mesh filename="package://bumperbot_description/meshes/caster_rear_link.STL" />
+        </xacro:unless>
       </geometry>
       <material name="silver"/>
     </visual>
@@ -166,7 +220,12 @@
   </link>
 
   <joint name="caster_rear_joint" type="fixed">
-    <origin xyz="-0.04755 0 -0.0275" rpy="0 0 0" />
+    <xacro:if value="${prototipo}">
+      <origin xyz="-0.065 0 -0.0275" rpy="0 0 0" />
+    </xacro:if>
+    <xacro:unless value="${prototipo}">
+      <origin xyz="-0.04755 0 -0.0275" rpy="0 0 0" />
+    </xacro:unless>
     <parent link="base_link" />
     <child link="caster_rear_link" />
     <axis xyz="0 0 0" />
@@ -196,7 +255,12 @@
   </link>
   
   <joint name="imu_joint" type="fixed">
-    <origin xyz="0 0 0.0698986241758014" rpy="0 0 0" />
+    <xacro:if value="${prototipo}">
+      <origin xyz="0.035 0.025 0.140" rpy="0 0 0" />
+    </xacro:if>
+    <xacro:unless value="${prototipo}">
+      <origin xyz="0 0 0.0698986241758014" rpy="0 0 0" />
+    </xacro:unless>
     <parent link="base_link" />
     <child link="imu_link" />
     <axis xyz="0 0 0" />
@@ -211,14 +275,14 @@
                izz="4.14184164228595E-05" />
     </inertial>
     <visual>
-      <origin xyz="0 0 0" rpy="0 0 0" />
+      <origin xyz="0 0 0" rpy="0 0 ${pi if prototipo else 0}" />
       <geometry>
         <mesh filename="package://bumperbot_description/meshes/laser_link.STL" />
       </geometry>
       <material name="dark_grey"/>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0" />
+      <origin xyz="0 0 0" rpy="0 0 ${pi if prototipo else 0}" />
       <geometry>
         <mesh filename="package://bumperbot_description/meshes/laser_link.STL" />
       </geometry>
@@ -226,7 +290,12 @@
   </link>
 
   <joint name="laser_joint" type="fixed">
-    <origin xyz="-0.0050526 -0.0023221 0.1208" rpy="0 0 3.14" />
+    <xacro:if value="${prototipo}">
+      <origin xyz="-0.035 0 0.199" rpy="0 0 3.14159265" />
+    </xacro:if>
+    <xacro:unless value="${prototipo}">
+      <origin xyz="-0.0050526 -0.0023221 0.1208" rpy="0 0 3.14" />
+    </xacro:unless>
     <parent link="base_link" />
     <child link="laser_link" />
     <axis xyz="0 0 0" />

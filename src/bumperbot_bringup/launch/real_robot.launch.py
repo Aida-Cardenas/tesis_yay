@@ -57,6 +57,12 @@ def generate_launch_description():
         description="Start the LiDAR safety_stop node (Map & Localization course)"
     )
 
+    geometria_arg = DeclareLaunchArgument(
+        "geometria",
+        default_value="prototipo",
+        description="prototipo: robot armado; referencia: diseno del curso tal cual"
+    )
+
     hardware_interface = IncludeLaunchDescription(
         os.path.join(
             get_package_share_directory("bumperbot_firmware"),
@@ -66,6 +72,7 @@ def generate_launch_description():
         launch_arguments={
             "use_mock_hardware": LaunchConfiguration("use_mock_hardware"),
             "arduino_port": LaunchConfiguration("arduino_port"),
+            "geometria": LaunchConfiguration("geometria"),
         }.items(),
     )
 
@@ -184,6 +191,7 @@ def generate_launch_description():
         calibration_file_arg,
         use_mock_hardware_arg,
         arduino_port_arg,
+        geometria_arg,
         use_ekf_arg,
         use_safety_stop_arg,
         use_lidar_arg,

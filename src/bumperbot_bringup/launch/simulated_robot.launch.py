@@ -61,6 +61,12 @@ def generate_launch_description():
         description="Full path to the Nav2 behavior tree"
     )
 
+    geometria_arg = DeclareLaunchArgument(
+        "geometria",
+        default_value="prototipo",
+        description="prototipo: robot armado; referencia: diseno del curso tal cual"
+    )
+
     gui_arg = DeclareLaunchArgument(
         "gui",
         default_value="true",
@@ -74,7 +80,8 @@ def generate_launch_description():
             "gazebo.launch.py"
         ),
         launch_arguments={"world_name": LaunchConfiguration("world_name"),
-                          "gui": LaunchConfiguration("gui")}.items(),
+                          "gui": LaunchConfiguration("gui"),
+                          "geometria": LaunchConfiguration("geometria")}.items(),
     )
     
     controller = IncludeLaunchDescription(
@@ -170,6 +177,7 @@ def generate_launch_description():
         map_name_arg,
         bt_xml_arg,
         gui_arg,
+        geometria_arg,
         gazebo,
         controller,
         joystick,

@@ -21,6 +21,12 @@ def generate_launch_description():
         description="Absolute path to robot urdf file"
     )
 
+    geometria_arg = DeclareLaunchArgument(
+        "geometria",
+        default_value="prototipo",
+        description="prototipo: robot armado; referencia: diseno del curso tal cual"
+    )
+
     world_name_arg = DeclareLaunchArgument(name="world_name", default_value="arena")
 
     gui_arg = DeclareLaunchArgument(name="gui", default_value="true",
@@ -52,7 +58,9 @@ def generate_launch_description():
             "xacro ",
             LaunchConfiguration("model"),
             " is_ignition:=",
-            is_ignition
+            is_ignition,
+            " geometria:=",
+            LaunchConfiguration("geometria"),
         ]),
         value_type=str
     )
@@ -97,6 +105,7 @@ def generate_launch_description():
 
     return LaunchDescription([
         model_arg,
+        geometria_arg,
         world_name_arg,
         gui_arg,
         gazebo_resource_path,

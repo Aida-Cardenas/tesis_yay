@@ -116,6 +116,7 @@ El único mundo es `arena`, el recinto rectangular de pruebas que también se ar
 | `use_safety_stop` | `false` | Lanza `safety_stop` (frena/detiene si el LiDAR ve un obstáculo cerca) |
 | `use_rviz` | `true` | Solo simulación: abrir RViz |
 | `gui` | `true` | Solo simulación: `false` corre Gazebo sin ventana |
+| `geometria` | `prototipo` | `prototipo`: el robot armado (una rueda loca atrás, motores bajo la Base, IMU y LiDAR en el Tope, 1,19 kg). `referencia`: el diseño del curso tal cual, con el que se hicieron los ensayos en simulación anteriores al 1 de diciembre de 2026 |
 | `use_mock_hardware` | `false` | Solo robot real: sin Arduino, ruedas simuladas por ros2_control (para probar) |
 | `use_lidar` | `true` | Solo robot real: `false` no arranca el driver del RPLidar (pruebas en la mesa sin el sensor) |
 | `bt_xml` | `bumperbot_navigation/behavior_tree/simple_navigation_w_replanning_and_recovery.xml` | Behavior tree de Nav2 (ruta completa al archivo) |

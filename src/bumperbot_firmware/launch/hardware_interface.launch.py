@@ -21,6 +21,12 @@ def generate_launch_description():
         description="true: ros2_control mock hardware instead of the Arduino"
     )
 
+    geometria_arg = DeclareLaunchArgument(
+        "geometria",
+        default_value="prototipo",
+        description="prototipo: robot armado; referencia: diseno del curso tal cual"
+    )
+
     robot_description = ParameterValue(
         Command(
             [
@@ -35,6 +41,8 @@ def generate_launch_description():
                 LaunchConfiguration("arduino_port"),
                 " use_mock_hardware:=",
                 LaunchConfiguration("use_mock_hardware"),
+                " geometria:=",
+                LaunchConfiguration("geometria"),
             ]
         ),
         value_type=str,
@@ -63,6 +71,7 @@ def generate_launch_description():
     return LaunchDescription(
         [
             arduino_port_arg,
+            geometria_arg,
             use_mock_hardware_arg,
             robot_state_publisher_node,
             controller_manager,
