@@ -41,35 +41,45 @@
         <geometry>
           <mesh filename="package://bumperbot_description/meshes/chasis_placas.STL" />
         </geometry>
-        <material name="orange"/>
+        <material name="orange_placas">
+          <color rgba="0.95 0.42 0.08 1"/>
+        </material>
       </visual>
       <visual name="separadores">
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
           <mesh filename="package://bumperbot_description/meshes/chasis_separadores.STL" />
         </geometry>
-        <material name="brass"/>
+        <material name="brass_separadores">
+          <color rgba="0.85 0.68 0.3 1"/>
+        </material>
       </visual>
       <visual name="motores">
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
           <mesh filename="package://bumperbot_description/meshes/chasis_motores.STL" />
         </geometry>
-        <material name="silver"/>
+        <material name="silver_motores">
+          <color rgba="0.79 0.82 0.93 1"/>
+        </material>
       </visual>
       <visual name="electronica">
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
           <mesh filename="package://bumperbot_description/meshes/chasis_electronica.STL" />
         </geometry>
-        <material name="green"/>
+        <material name="green_electronica">
+          <color rgba="0.13 0.55 0.3 1"/>
+        </material>
       </visual>
       <visual name="bateria">
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
           <mesh filename="package://bumperbot_description/meshes/chasis_bateria.STL" />
         </geometry>
-        <material name="battery"/>
+        <material name="battery_bateria">
+          <color rgba="0.2 0.3 0.6 1"/>
+        </material>
       </visual>
       <collision>
         <origin xyz="-0.0275 0 0.022" rpy="0 0 0" />
@@ -342,7 +352,7 @@
     <color rgba="0.3 0.3 0.3 1"/>
   </material>
   <material name="orange">
-    <color rgba="0.91 0.45 0.15 1"/>
+    <color rgba="0.95 0.42 0.08 1"/>
   </material>
   <material name="brass">
     <color rgba="0.85 0.68 0.3 1"/>
