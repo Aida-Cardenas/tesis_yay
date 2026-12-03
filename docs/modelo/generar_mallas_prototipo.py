@@ -4,7 +4,7 @@ Parte de la malla del diseño de referencia (base_link.STL) y reubica sus piezas
 según la disposición real del prototipo:
 - placas a 5, 10,5 y 16 cm del suelo (cara inferior), centradas 2,75 cm detrás del eje;
 - motores debajo de la Base, en el eje de las ruedas;
-- batería sobre la Base; electrónica sobre el Medio; soporte del LiDAR sobre el Tope.
+- batería sobre la Base; electrónica sobre el Medio. El LiDAR, con su propia base, va directo sobre el Tope.
 
 Uso: python3 docs/modelo/generar_mallas_prototipo.py
 """
@@ -21,8 +21,6 @@ FONDO_BASE = 0.050 - RADIO_RUEDA
 FONDO_MEDIO = 0.105 - RADIO_RUEDA
 FONDO_TOPE = 0.160 - RADIO_RUEDA
 ESPESOR = 0.010
-ALTURA_SOPORTE_LIDAR = 0.020
-X_LIDAR = -0.035
 
 FONDO_REF = {"base": -0.024, "medio": 0.023, "tope": 0.070}
 FONDO_NUEVO = {"base": FONDO_BASE, "medio": FONDO_MEDIO, "tope": FONDO_TOPE}
@@ -98,11 +96,6 @@ def chasis():
 
     piezas.append(caja(0.045, 0.130, 0.029, X_PLACAS, 0.0, FONDO_BASE + ESPESOR))
 
-    tope_sup = FONDO_TOPE + ESPESOR
-    for dx in (-0.022, 0.022):
-        for dy in (-0.022, 0.022):
-            piezas.append(cilindro(0.0025, X_LIDAR + dx, dy, tope_sup, tope_sup + ALTURA_SOPORTE_LIDAR - 0.003))
-    piezas.append(caja(0.060, 0.060, 0.003, X_LIDAR, 0.0, tope_sup + ALTURA_SOPORTE_LIDAR - 0.003))
     return trimesh.util.concatenate(piezas)
 
 
