@@ -66,20 +66,21 @@ def nivel(parte):
 
 
 def chasis():
+    """Devuelve las piezas del chasis agrupadas por material."""
     ref = trimesh.load(os.path.join(MALLAS, "base_link.STL"))
-    piezas = []
+    grupos = {"placas": [], "separadores": [], "motores": [], "electronica": [], "bateria": []}
     separadores = []
     for parte in ref.split(only_watertight=False):
         n = nivel(parte)
         if n.startswith("placa_"):
             cual = n[len("placa_"):]
-            piezas.append(mover(parte, X_PLACAS, FONDO_NUEVO[cual] - FONDO_REF[cual]))
+            grupos["placas"].append(mover(parte, X_PLACAS, FONDO_NUEVO[cual] - FONDO_REF[cual]))
         elif n == "motor":
-            piezas.append(parte)
+            grupos["motores"].append(parte)
         elif n == "medio":
-            piezas.append(mover(parte, X_PLACAS, FONDO_MEDIO - FONDO_REF["medio"]))
+            grupos["electronica"].append(mover(parte, X_PLACAS, FONDO_MEDIO - FONDO_REF["medio"]))
         elif n == "tope":
-            piezas.append(mover(parte, X_PLACAS, FONDO_TOPE - FONDO_REF["tope"]))
+            grupos["electronica"].append(mover(parte, X_PLACAS, FONDO_TOPE - FONDO_REF["tope"]))
         elif n == "separador":
             separadores.append(parte)
 
@@ -87,16 +88,15 @@ def chasis():
         (x0, y0, z0), (x1, y1, _) = s.bounds
         x, y = (x0 + x1) / 2 + X_PLACAS, (y0 + y1) / 2
         if z0 < 0.0:
-            piezas.append(cilindro(0.003, x, y, FONDO_BASE + ESPESOR, FONDO_MEDIO))
+            grupos["separadores"].append(cilindro(0.003, x, y, FONDO_BASE + ESPESOR, FONDO_MEDIO))
         else:
-            piezas.append(cilindro(0.003, x, y, FONDO_MEDIO + ESPESOR, FONDO_TOPE))
+            grupos["separadores"].append(cilindro(0.003, x, y, FONDO_MEDIO + ESPESOR, FONDO_TOPE))
 
     for y in (-0.045, 0.045):
-        piezas.append(caja(0.024, 0.030, FONDO_BASE - 0.012, 0.0, y, 0.012))
+        grupos["motores"].append(caja(0.024, 0.030, FONDO_BASE - 0.012, 0.0, y, 0.012))
 
-    piezas.append(caja(0.045, 0.130, 0.029, X_PLACAS, 0.0, FONDO_BASE + ESPESOR))
-
-    return trimesh.util.concatenate(piezas)
+    grupos["bateria"].append(caja(0.045, 0.130, 0.029, X_PLACAS, 0.0, FONDO_BASE + ESPESOR))
+    return {k: trimesh.util.concatenate(v) for k, v in grupos.items()}
 
 
 def rueda_loca():
@@ -111,9 +111,9 @@ def rueda_loca():
 
 
 if __name__ == "__main__":
-    c = chasis()
-    c.export(os.path.join(MALLAS, "base_link_prototipo.STL"))
+    for nombre, malla in chasis().items():
+        malla.export(os.path.join(MALLAS, f"chasis_{nombre}.STL"))
+        print(nombre, np.round(malla.bounds, 4).tolist(), len(malla.faces), "caras")
     r = rueda_loca()
     r.export(os.path.join(MALLAS, "caster_prototipo.STL"))
-    print("chasis", np.round(c.bounds, 4).tolist(), len(c.faces), "caras")
     print("rueda loca", np.round(r.bounds, 4).tolist())

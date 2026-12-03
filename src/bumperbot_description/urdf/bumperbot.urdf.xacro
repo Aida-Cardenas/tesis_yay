@@ -36,12 +36,40 @@
                  iyy="3.55e-03" iyz="0"
                  izz="4.09e-03" />
       </inertial>
-      <visual>
+      <visual name="placas">
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://bumperbot_description/meshes/base_link_prototipo.STL" />
+          <mesh filename="package://bumperbot_description/meshes/chasis_placas.STL" />
         </geometry>
-        <material name="black"/>
+        <material name="orange"/>
+      </visual>
+      <visual name="separadores">
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://bumperbot_description/meshes/chasis_separadores.STL" />
+        </geometry>
+        <material name="brass"/>
+      </visual>
+      <visual name="motores">
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://bumperbot_description/meshes/chasis_motores.STL" />
+        </geometry>
+        <material name="silver"/>
+      </visual>
+      <visual name="electronica">
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://bumperbot_description/meshes/chasis_electronica.STL" />
+        </geometry>
+        <material name="green"/>
+      </visual>
+      <visual name="bateria">
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://bumperbot_description/meshes/chasis_bateria.STL" />
+        </geometry>
+        <material name="battery"/>
       </visual>
       <collision>
         <origin xyz="-0.0275 0 0.022" rpy="0 0 0" />
@@ -209,7 +237,7 @@
           <mesh filename="package://bumperbot_description/meshes/caster_rear_link.STL" />
         </xacro:unless>
       </geometry>
-      <material name="silver"/>
+      <material name="${'white' if prototipo else 'silver'}"/>
     </visual>
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
@@ -312,6 +340,21 @@
   </material>
   <material name="dark_grey">
     <color rgba="0.3 0.3 0.3 1"/>
+  </material>
+  <material name="orange">
+    <color rgba="0.91 0.45 0.15 1"/>
+  </material>
+  <material name="brass">
+    <color rgba="0.85 0.68 0.3 1"/>
+  </material>
+  <material name="green">
+    <color rgba="0.13 0.55 0.3 1"/>
+  </material>
+  <material name="battery">
+    <color rgba="0.2 0.3 0.6 1"/>
+  </material>
+  <material name="white">
+    <color rgba="0.95 0.95 0.95 1"/>
   </material>
 
 </robot>
