@@ -61,9 +61,15 @@ struct Wheel {
 Wheel right = {9, 12, 13, 3, 5, +1, 'r', 0, 0, true, false, 0.0, 0.0, 0.0, 0, 0, false};
 Wheel left = {11, 7, 8, 2, 4, -1, 'l', 0, 0, true, false, 0.0, 0.0, 0.0, 0, 0, false};
 
-// Gains per second; see setup() for the sample time
-PID rightPid(&right.measured, &right.output, &right.setpoint, 11.5, 7.5, 0.1, DIRECT);
-PID leftPid(&left.measured, &left.output, &left.setpoint, 12.8, 8.3, 0.1, DIRECT);
+// Gains per second; see setup() for the sample time. Kp and Kd are the course's.
+// Ki is 5 times the course's (7.5 right, 8.3 left): with those, a step recorded
+// on 3 Dec 2026 with the wheels in the air (docs/datos/ruedas_escalon_2026-12-03.csv)
+// rose with a time constant of about 3 s, so in a 5 s test the wheels averaged
+// 70 % of the setpoint, and on the floor at 1.3 rad/s only about 30 %. The PID
+// starts from PWM 0 every time the robot starts moving, and only the integral
+// brings it up to the PWM the motor needs.
+PID rightPid(&right.measured, &right.output, &right.setpoint, 11.5, 37.5, 0.1, DIRECT);
+PID leftPid(&left.measured, &left.output, &left.setpoint, 12.8, 41.5, 0.1, DIRECT);
 
 Wheel *cmd_wheel = nullptr;  // wheel of the command being received
 char value[] = "00.00";
