@@ -259,7 +259,7 @@
 
   <joint name="caster_rear_joint" type="fixed">
     <xacro:if value="${prototipo}">
-      <origin xyz="-0.065 0 -0.0275" rpy="0 0 0" />
+      <origin xyz="-0.075 0 -0.0275" rpy="0 0 0" />
     </xacro:if>
     <xacro:unless value="${prototipo}">
       <origin xyz="-0.04755 0 -0.0275" rpy="0 0 0" />
@@ -294,7 +294,7 @@
   
   <joint name="imu_joint" type="fixed">
     <xacro:if value="${prototipo}">
-      <origin xyz="0.035 0.025 0.140" rpy="0 0 0" />
+      <origin xyz="0.035 0 0.140" rpy="0 0 0" />
     </xacro:if>
     <xacro:unless value="${prototipo}">
       <origin xyz="0 0 0.0698986241758014" rpy="0 0 0" />
